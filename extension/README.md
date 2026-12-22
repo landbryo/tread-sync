@@ -16,6 +16,12 @@ Some browsers have Web Bluetooth turned off by default. Tread Sync shows the ste
 - **Any browser on Linux:** enable `chrome://flags/#enable-experimental-web-platform-features`. This also turns on other experimental web features.
 - **Brave on Linux:** enable both.
 
+The Brave flag is low risk: sites can only reach a Bluetooth device after you pick it from a list. The Linux flag carries some risk, because it turns on unfinished, less tested features for every site. Flags apply to all profiles, so to keep it away from everyday browsing, run a copy of the browser with its own data folder and use it only for Tread Sync:
+
+```bash
+brave-browser --user-data-dir="$HOME/.config/tread-sync-browser"
+```
+
 ## Use
 
 1. Turn on the treadmill, close other treadmill apps (it accepts only one connection), click **Connect treadmill** and pick it. If it isn't listed, use **Choose from all devices**.

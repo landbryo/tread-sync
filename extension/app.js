@@ -188,15 +188,35 @@ const isLinux = navigator.userAgentData?.platform === "Linux";
 
 /** The browser flags that turn on Web Bluetooth where it is off by default. Brave on Linux needs both. */
 const bluetoothFlags = [
-  isBrave && { name: "Web Bluetooth API", id: "brave-web-bluetooth-api" },
-  isLinux && { name: "Experimental Web Platform features", id: "enable-experimental-web-platform-features" },
+  isBrave && {
+    name: "Web Bluetooth API",
+    id: "brave-web-bluetooth-api",
+    risk: "Low risk: sites can only reach a Bluetooth device after you pick it from a list.",
+  },
+  isLinux && {
+    name: "Experimental Web Platform features",
+    id: "enable-experimental-web-platform-features",
+    risk: "Some risk: this also turns on unfinished, less tested browser features for every site you visit.",
+  },
 ].filter(Boolean);
 
 /** A step for one flag. Web links can't open the flags page, but an extension can open it in a tab. */
-function flagStep({ name, id }) {
+function flagStep({ name, id, risk }) {
   const button = el("button", { class: "quiet" }, `Open the ${name} flag`);
   button.addEventListener("click", () => chrome.tabs.create({ url: `chrome://flags/#${id}` }));
-  return el("li", {}, "Set ", el("b", {}, name), " to ", el("b", {}, "Enabled"), ".", button);
+  return el("li", {}, "Set ", el("b", {}, name), " to ", el("b", {}, "Enabled"), ".",
+    el("div", { class: "hint" }, risk), button);
+}
+
+/** How to keep the riskier Linux flag away from everyday browsing. Flags are shared by all profiles. */
+function separateBrowserTip() {
+  const command = `${isBrave ? "brave-browser" : "google-chrome"} --user-data-dir="$HOME/.config/tread-sync-browser"`;
+  return el("details", {},
+    el("summary", {}, "Safer: use a separate browser window just for Tread Sync"),
+    el("p", {}, "Flags apply to all your profiles, but a copy of the browser with its own data folder has its own flags. " +
+      "Start one with this command (the program name may differ on your system), then turn on the flags and load " +
+      "Tread Sync there. Workouts and settings from this window don't carry over."),
+    el("code", {}, command));
 }
 
 function bluetoothSetup() {
@@ -212,6 +232,7 @@ function bluetoothSetup() {
     el("ol", {},
       ...bluetoothFlags.map(flagStep),
       el("li", {}, "Click ", el("b", {}, "Relaunch"), " at the bottom of the flags page, then open Tread Sync again.")),
+    ...(isLinux ? [separateBrowserTip()] : []),
   ];
 }
 
