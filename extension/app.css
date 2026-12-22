@@ -26,6 +26,8 @@ a { color: inherit; }
 .hint { color: var(--muted); font-size: .875rem; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; }
 .warning { border-color: var(--wait); }
+.warning ol { margin: 0; padding-left: 1.4em; display: grid; gap: 12px; }
+.warning li button { display: block; margin-top: 6px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
 button, .button {

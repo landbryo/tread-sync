@@ -183,15 +183,48 @@ function changeSpeed(direction) {
   treadmill.setSpeedKmh(targetKmh);
 }
 
-async function checkBluetooth() {
-  let problem = "";
-  if (!navigator.bluetooth) {
-    problem = "This browser has Web Bluetooth turned off. Brave and Chrome on Linux need it enabled first: see the README.";
-  } else if (!(await navigator.bluetooth.getAvailability())) {
-    problem = "Bluetooth is off or missing on this computer. Turn it on, then connect.";
+const isBrave = "brave" in navigator;
+const isLinux = navigator.userAgentData?.platform === "Linux";
+
+/** The browser flags that turn on Web Bluetooth where it is off by default. Brave on Linux needs both. */
+const bluetoothFlags = [
+  isBrave && { name: "Web Bluetooth API", id: "brave-web-bluetooth-api" },
+  isLinux && { name: "Experimental Web Platform features", id: "enable-experimental-web-platform-features" },
+].filter(Boolean);
+
+/** A step for one flag. Web links can't open the flags page, but an extension can open it in a tab. */
+function flagStep({ name, id }) {
+  const button = el("button", { class: "quiet" }, `Open the ${name} flag`);
+  button.addEventListener("click", () => chrome.tabs.create({ url: `chrome://flags/#${id}` }));
+  return el("li", {}, "Set ", el("b", {}, name), " to ", el("b", {}, "Enabled"), ".", button);
+}
+
+function bluetoothSetup() {
+  const title = el("h2", {}, "Turn on Bluetooth for this browser");
+  if (!bluetoothFlags.length) {
+    return [title, el("p", {}, "This browser doesn't let extensions use Bluetooth. A work or school policy may be " +
+      "blocking it, or the browser may not support it.")];
   }
-  $("bluetooth-problem").textContent = problem;
-  show("bluetooth-problem", problem !== "");
+  const browser = `${isBrave ? "Brave" : "This browser"}${isLinux ? " on Linux" : ""}`;
+  return [
+    title,
+    el("p", {}, `${browser} keeps Bluetooth off until you allow it. You only need to do this once.`),
+    el("ol", {},
+      ...bluetoothFlags.map(flagStep),
+      el("li", {}, "Click ", el("b", {}, "Relaunch"), " at the bottom of the flags page, then open Tread Sync again.")),
+  ];
+}
+
+async function checkBluetooth() {
+  let problem = [];
+  if (!navigator.bluetooth) {
+    problem = bluetoothSetup();
+  } else if (!(await navigator.bluetooth.getAvailability())) {
+    problem = [el("p", {}, "Bluetooth is off or missing on this computer. Turn it on, then connect.")];
+    if (isBrave) problem.push(el("p", {}, "If it is already on, Brave may be blocking it:"), el("ol", {}, ...bluetoothFlags.map(flagStep)));
+  }
+  $("bluetooth-problem").replaceChildren(...problem);
+  show("bluetooth-problem", problem.length > 0);
   $("connect").disabled = $("show-all").disabled = !navigator.bluetooth;
 }
 

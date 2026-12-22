@@ -10,10 +10,11 @@ A browser extension that connects to a walking pad or treadmill over Bluetooth, 
 
 To update, replace the folder's contents and click the reload arrow on the extensions page. Workouts and settings are kept. Removing the extension deletes them.
 
-Two browsers have Web Bluetooth turned off by default:
+Some browsers have Web Bluetooth turned off by default. Tread Sync shows the steps for yours, with buttons that open the right settings:
 
 - **Brave:** enable `brave://flags/#brave-web-bluetooth-api`.
-- **Chrome on Linux:** enable `chrome://flags/#enable-experimental-web-platform-features`.
+- **Any browser on Linux:** enable `chrome://flags/#enable-experimental-web-platform-features`. This also turns on other experimental web features.
+- **Brave on Linux:** enable both.
 
 ## Use
 
