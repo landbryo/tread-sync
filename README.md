@@ -1,5 +1,10 @@
 # Tread Sync
 
+This repository holds two versions of Tread Sync:
+
+- **[Chrome extension](extension/README.md)** (`extension/`): for any computer with Bluetooth and a Chromium browser. Syncs to Strava.
+- **Android app** (`app/`): described below. Syncs to Health Connect and Strava.
+
 An Android app that connects to a walking pad or treadmill over Bluetooth, records each walk automatically, and syncs it to Health Connect (which Google Health reads) and to Strava.
 
 ## How it works

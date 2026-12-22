@@ -59,6 +59,21 @@ jobs:
           path: app/build/outputs/apk/debug/tread-sync.apk
           if-no-files-found: error
 
+      - name: Test and package the Chrome extension
+        working-directory: extension
+        run: |
+          npm test
+          sed -i "s/\"version\": \"[^\"]*\"/\"version\": \"$VERSION_NAME\"/" manifest.json
+          mkdir -p ../dist/tread-sync-extension
+          cp -r manifest.json background.js app.html app.css app.js lib icons ../dist/tread-sync-extension/
+          cd ../dist && zip -r tread-sync-extension.zip tread-sync-extension
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tread-sync-extension
+          path: dist/tread-sync-extension.zip
+          if-no-files-found: error
+
   release:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -70,11 +85,15 @@ jobs:
         with:
           name: tread-sync
 
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tread-sync-extension
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$VERSION_NAME" tread-sync.apk \
+          gh release create "v$VERSION_NAME" tread-sync.apk tread-sync-extension.zip \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Tread Sync $VERSION_NAME" \

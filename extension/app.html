@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tread Sync</title>
+  <link rel="icon" href="icons/32.png">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main id="blocked" hidden>
+    <h1>Tread Sync</h1>
+    <p>Tread Sync is already open in another tab. Close this one and use that tab.</p>
+  </main>
+
+  <main id="view-main" hidden>
+    <header>
+      <h1>Tread Sync</h1>
+      <a class="button quiet" href="#settings">Settings</a>
+    </header>
+    <p id="bluetooth-problem" class="card warning" role="alert" hidden></p>
+
+    <section class="card">
+      <div class="status"><span id="status-dot"></span><span id="status" role="status"></span></div>
+      <div id="timer">0:00</div>
+      <div class="tiles" id="live-tiles"></div>
+      <p id="live-hint" class="hint"></p>
+      <div class="row">
+        <button id="finish" class="accent" hidden>Finish and sync</button>
+        <button id="connect">Connect treadmill</button>
+        <button id="show-all" class="quiet">Choose from all devices</button>
+        <button id="disconnect" class="quiet" hidden>Disconnect</button>
+      </div>
+    </section>
+
+    <section class="card" id="controls" hidden>
+      <h2>Treadmill controls</h2>
+      <div class="speed-controls">
+        <button id="slower" class="round" aria-label="Slower">&minus;</button>
+        <div><span id="belt-speed">0.0</span><span id="belt-unit" class="hint"></span></div>
+        <button id="faster" class="round" aria-label="Faster">+</button>
+      </div>
+      <button id="belt" class="wide">Start belt</button>
+    </section>
+
+    <h2>Recent workouts</h2>
+    <div id="workouts"></div>
+  </main>
+
+  <main id="view-workout" hidden>
+    <header>
+      <a class="button quiet" href="#">Back</a>
+      <div class="grow">
+        <h1 id="workout-title"></h1>
+        <p id="workout-date" class="hint"></p>
+      </div>
+    </header>
+    <div class="tiles" id="workout-tiles"></div>
+    <p id="workout-pauses" class="hint"></p>
+    <section class="card">
+      <h2>Speed</h2>
+      <div id="chart"></div>
+    </section>
+    <section class="card">
+      <h2>Strava</h2>
+      <p id="workout-sync"></p>
+      <div class="row">
+        <button id="retry">Retry sync</button>
+        <a id="open-strava" class="button quiet" target="_blank" rel="noopener">Open in Strava</a>
+      </div>
+    </section>
+    <div class="row">
+      <button id="download-fit" class="quiet">Download FIT file</button>
+      <button id="delete" class="quiet danger">Delete workout</button>
+    </div>
+  </main>
+
+  <main id="view-settings" hidden>
+    <header>
+      <a class="button quiet" href="#">Back</a>
+      <h1 class="grow">Settings</h1>
+    </header>
+
+    <section class="card">
+      <h2>Units</h2>
+      <label><input type="radio" name="units" value="miles"> Imperial (mi, mph)</label>
+      <label><input type="radio" name="units" value="km"> Metric (km, km/h)</label>
+    </section>
+
+    <section class="card">
+      <h2>Treadmill</h2>
+      <p id="no-treadmill">No treadmill yet. Go back and choose <b>Connect treadmill</b>.</p>
+      <label id="device-name-row">Name (shown here and on Strava)
+        <input id="device-name" type="text" autocomplete="off">
+      </label>
+      <label class="check"><input id="keep-reconnecting" type="checkbox">
+        <span>Stay ready
+          <span class="hint">Keep trying to reconnect while this tab is open, so a walk is recorded when the treadmill
+            turns back on. When off, Tread Sync gives up after 5 minutes.</span></span>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Strava</h2>
+      <div id="strava-connected">
+        <p id="strava-athlete"></p>
+        <label>Activity title
+          <input id="strava-title" type="text" placeholder="Automatic, e.g. Morning treadmill walk" autocomplete="off">
+        </label>
+        <button id="strava-disconnect" class="quiet">Disconnect Strava</button>
+      </div>
+      <form id="strava-setup">
+        <p>Create a free API application at
+          <a href="https://www.strava.com/settings/api" target="_blank" rel="noopener">strava.com/settings/api</a>
+          and set its <b>Authorization Callback Domain</b> to:</p>
+        <p class="row"><code id="callback-domain"></code>
+          <button type="button" id="copy-domain" class="quiet">Copy</button></p>
+        <p>Then paste its Client ID and Client Secret here.</p>
+        <label>Client ID <input id="strava-id" inputmode="numeric" required autocomplete="off"></label>
+        <label>Client Secret <input id="strava-secret" type="password" required autocomplete="off"></label>
+        <button id="strava-connect">Connect Strava</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Recording</h2>
+      <label><span id="stride-label"></span>
+        <input id="stride" type="number">
+        <span class="hint" id="stride-hint"></span>
+      </label>
+      <label>Finish workout after the belt stops for (minutes)
+        <input id="auto-stop" type="number" min="1" max="30">
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Diagnostics</h2>
+      <p class="hint">Bluetooth details and a recent event log, for troubleshooting.</p>
+      <button id="copy-diagnostics" class="quiet">Copy diagnostics</button>
+      <details><summary>Show</summary><pre id="diagnostics"></pre></details>
+    </section>
+
+    <p class="hint">Workouts and Strava keys are stored in this browser only. Workouts are sent to Strava if you
+      connect it, and nowhere else.</p>
+  </main>
+
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

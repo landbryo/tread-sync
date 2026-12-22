@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Tread Sync",
+  "version": "0.1.0",
+  "description": "Records walking pad and treadmill workouts over Bluetooth and uploads them to Strava.",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsakWPf13YhXEFJ7YhE+qpBgT4XlN0UZ9Gy77DmUwAvzGPlP9SYEJB1Y7mFC5EIr2qY4S31nzkjDb8TjZ81Yigl7Tx5Q2z3ahQSpkSpyrdOlNP0MrR4o3GTidsvPbk/Ev6LyOPsNrhCMj04MVTM+Jnz3unym43Fjg5LB1HZWF0dJxG3vhX6HrmVIFi0tk0avwtxM0Uo8F4h9O8XGvtEeafthXHVV304zGEL0XbMEM/V7uOovucnEA5CeSn9wc7spYetO1q79ytpq5c8KFZQKigpuB5EYlOvKwKD/GkGjDBM2IRys5fcUN5BLwcNNKcWNviZOIcNulpcMLfQqU9MM8XQIDAQAB",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_title": "Open Tread Sync" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["storage", "unlimitedStorage", "identity", "power"],
+  "host_permissions": ["https://www.strava.com/*"]
+}
